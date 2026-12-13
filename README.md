@@ -19,6 +19,21 @@
 
 ---
 
+## What the app sends over the network
+
+Video Lab runs on your PC, but it is not offline. Everything the app and its installer can send over the network:
+
+- **Video downloads.** `yt-dlp` contacts the site of the link you paste (YouTube, TikTok, etc.) and the servers that site uses to deliver the video (CDNs, embedded players) to read the video info and fetch the file. If you turn on browser login, `yt-dlp` reads your browser's cookies on this PC and sends them to that site, the same as your browser would. A `cookies.txt` file you pick is used the same way. The Instagram profile list uses `gallery-dl` (only if you installed it yourself) and contacts Instagram.
+- **Transcription (optional, off until you turn it on).** The audio of the video is uploaded to Groq (`api.groq.com`) for transcription, together with your Groq API key. The scratch audio file is deleted when the upload finishes or fails. The key is stored in a plain text file in the app's config folder on this PC and is sent only to Groq.
+- **Page load.** The app window loads its two fonts from Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) and shows video thumbnails straight from the video site's image servers.
+- **Links you click.** Links in the app (Groq keys page, the cookies guide, beacons.ai) open in your normal browser.
+- **Installer.** If Windows does not already have the Microsoft WebView2 runtime, the installer downloads it from Microsoft. WebView2 is Microsoft's component, so its own updates and diagnostics are outside this app's control.
+- **Build time only.** `scripts/fetch-binaries.ps1` downloads `yt-dlp` from GitHub and `ffmpeg` from gyan.dev when you build from source. The installer bundles both, so the app does not fetch them at run time.
+
+The app has no update check of its own, no analytics of its own and no account. The app does not send your downloads, file names or settings anywhere else.
+
+---
+
 ## Install
 
 ### The vibe-coder install path (recommended)
