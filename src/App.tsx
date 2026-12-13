@@ -604,7 +604,7 @@ export default function App() {
             >
               console.groq.com/keys
             </button>
-            . Stored locally, never leaves your machine.
+            . Stored in a file on this PC and sent only to Groq when you transcribe.
           </div>
           <input
             type="password"
