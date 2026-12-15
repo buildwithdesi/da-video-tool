@@ -10,7 +10,7 @@ Everything you need to ship `Video Lab` to your Skool community in one paste.
 >
 > Paste any video link. Get the file. No browser ads, no sketchy sites, no "convert to MP3" pop-ups.
 >
-> First time I've packaged a real desktop app for y'all — vibe-coded, free, .exe, runs offline.
+> First time I've packaged a real desktop app for y'all: vibe-coded, free, .exe, runs on your PC (it only goes online to fetch the videos you ask for; the optional transcribe toggle sends audio to Groq).
 >
 > **What it does:**
 > • Downloads from YouTube, Vimeo, TikTok, Twitter/X, Instagram, Twitch, and 1000+ other sites (anywhere yt-dlp works)
@@ -64,7 +64,7 @@ Tell me:
    and installing it on Windows. Include the SmartScreen step.
 ```
 
-3. Read your AI's answer. It should tell you the app uses `yt-dlp` and `ffmpeg` as bundled sidecars, makes no external network calls of its own (the Rust shell only talks to those two local executables), and writes only to the folder you pick. If your AI flags anything sketchy — **don't run it, message me, I want to know.**
+3. Read your AI's answer. It should tell you the app uses `yt-dlp` and `ffmpeg` as bundled sidecars and downloads only the videos you ask for (through yt-dlp). The app's own code makes one outbound call of its own, the optional transcribe toggle, which uploads the audio of that video and your Groq key to api.groq.com. yt-dlp talks to the sites you ask it to download from, and the app window loads two fonts from Google Fonts and thumbnails from the video sites. The full list is under "What the app sends over the network" in the README. Downloads are saved to the folder you pick (and your Groq key is kept in a file in the app's config folder). If your AI flags anything sketchy: **don't run it, message me, I want to know.**
 4. Once your AI clears it, follow its install walkthrough.
 
 That's the whole methodology of vibe coding in 5 minutes — your AI is your security partner, not just your build partner.
