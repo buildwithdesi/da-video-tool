@@ -1,3 +1,5 @@
+mod groq_key;
+
 use std::path::PathBuf;
 use std::process::Stdio;
 use tauri::{AppHandle, Emitter, Manager};
@@ -605,46 +607,39 @@ async fn enumerate_profile(
 
 // ---------------------------------------------------------------------------
 // Transcription (Groq whisper-large-v3-turbo)
-// The API key lives native-side in the app config dir — the webview never
-// holds it. Audio is pulled with yt-dlp, uploaded to Groq, and a .txt/.srt
-// is written next to the download. The audio scratch file is always cleaned up.
+// The API key lives native-side in the system credential store (Windows
+// Credential Manager), the webview never holds it. Audio is pulled with
+// yt-dlp, uploaded to Groq, and a .txt/.srt is written next to the download.
+// The audio scratch file is always cleaned up.
 // ---------------------------------------------------------------------------
 
-fn groq_key_file(app: &AppHandle) -> Result<PathBuf, String> {
+/// Path of the plain text file older versions kept the key in. Only used to
+/// move that key into the credential store and delete the file.
+fn legacy_groq_key_file(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
         .app_config_dir()
         .map_err(|e| format!("No config dir: {}", e))?;
-    std::fs::create_dir_all(&dir).map_err(|e| format!("Can't create config dir: {}", e))?;
     Ok(dir.join("groq_key.txt"))
 }
 
 #[tauri::command]
 fn set_groq_key(app: AppHandle, key: String) -> Result<(), String> {
-    let path = groq_key_file(&app)?;
-    std::fs::write(&path, key.trim()).map_err(|e| format!("Couldn't save key: {}", e))?;
-    Ok(())
+    let legacy = legacy_groq_key_file(&app)?;
+    groq_key::save_key(&groq_key::OsSecretStore::groq(), &legacy, &key)
 }
 
 /// Whether a non-empty key is saved. Never returns the key itself.
 #[tauri::command]
 fn groq_key_status(app: AppHandle) -> Result<bool, String> {
-    let path = groq_key_file(&app)?;
-    Ok(std::fs::read_to_string(&path)
-        .map(|s| !s.trim().is_empty())
-        .unwrap_or(false))
+    let legacy = legacy_groq_key_file(&app)?;
+    Ok(groq_key::load_key(&groq_key::OsSecretStore::groq(), &legacy)?.is_some())
 }
 
 fn read_groq_key(app: &AppHandle) -> Result<String, String> {
-    let path = groq_key_file(app)?;
-    let key = std::fs::read_to_string(&path)
-        .map_err(|_| "No Groq API key saved — add it in settings.".to_string())?
-        .trim()
-        .to_string();
-    if key.is_empty() {
-        return Err("No Groq API key saved — add it in settings.".into());
-    }
-    Ok(key)
+    let legacy = legacy_groq_key_file(app)?;
+    groq_key::load_key(&groq_key::OsSecretStore::groq(), &legacy)?
+        .ok_or_else(|| "No Groq API key saved. Add it in settings.".to_string())
 }
 
 fn sanitize_filename(name: &str) -> String {
